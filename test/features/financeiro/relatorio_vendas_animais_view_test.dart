@@ -58,7 +58,9 @@ void main() {
     expect(find.text('Antiga'), findsNothing);
     expect(find.text('2'), findsOneWidget);
     expect(find.text(formatarReais(7000)), findsOneWidget);
-    expect(find.text('Novilhas · Brinco 1854'), findsOneWidget);
+    // O brinco já é o título: não se repete no subtítulo.
+    expect(find.text('Novilhas'), findsOneWidget);
+    expect(find.text('Novilhas · Brinco 1854'), findsNothing);
   });
 
   testWidgets('"Este mês" mostra só dezembro', (tester) async {
@@ -114,6 +116,19 @@ void main() {
     expect(geradas!.map((v) => v.nome), unorderedEquals(['1854', 'Darth']));
     expect(geradas!.first.categoria, isNotEmpty);
     expect(periodoGerado!.descricao, '01/01/2026 a 31/12/2026');
+  });
+
+  testWidgets('sem nome: título "Brinco N" sem repetir no subtítulo',
+      (tester) async {
+    await pump(tester,
+        [venda('', '05/11/2026', 50, brinco: 1854, grupo: 'Novilhas')]);
+    expect(find.text('Brinco 1854'), findsOneWidget);
+    expect(find.text('Novilhas'), findsOneWidget);
+  });
+
+  testWidgets('com nome: brinco vai no subtítulo', (tester) async {
+    await pump(tester, [venda('Mimosa', '05/11/2026', 50, brinco: 212)]);
+    expect(find.text('Vacas · Brinco 212'), findsOneWidget);
   });
 
   testWidgets('sem nome e sem brinco vira "Animal sem nome"', (tester) async {

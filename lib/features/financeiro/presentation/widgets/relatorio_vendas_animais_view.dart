@@ -196,12 +196,18 @@ class _RelatorioVendasAnimaisViewState
                         fontWeight: FontWeight.w600,
                         color: tema.primaryText)),
                 const Spacer(),
+                const SizedBox(width: 8.0),
+                // Uma linha só: encolhe em vez de quebrar a data.
                 Flexible(
-                  child: Text(
-                    _periodo.descricao,
-                    textAlign: TextAlign.right,
-                    style: GoogleFonts.readexPro(
-                        fontSize: 12.0, color: tema.secondaryText),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      _periodo.descricao,
+                      maxLines: 1,
+                      style: GoogleFonts.readexPro(
+                          fontSize: 12.0, color: tema.secondaryText),
+                    ),
                   ),
                 ),
               ],
@@ -295,13 +301,13 @@ class _RelatorioVendasAnimaisViewState
   Widget _cardVenda(BuildContext context, VendaResumo v) {
     final tema = FlutterFlowTheme.of(context);
     final data = v.data;
+    // O brinco já é o título (animal sem nome, ou nome igual ao brinco):
+    // não se repete no subtítulo.
     final brincoNoTitulo =
         v.titulo == '${v.brinco}' || v.titulo == 'Brinco ${v.brinco}';
     final subtitulo = [
       if (v.categoria.isNotEmpty) v.categoria,
       if (v.brinco > 0 && !brincoNoTitulo) 'Brinco ${v.brinco}',
-      if (v.brinco > 0 && brincoNoTitulo && v.categoria.isNotEmpty)
-        'Brinco ${v.brinco}',
     ].join(' · ');
     return Padding(
       padding: const EdgeInsets.fromLTRB(12.0, 6.0, 12.0, 6.0),

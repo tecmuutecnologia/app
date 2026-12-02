@@ -11,7 +11,10 @@ import '/core/ui/flutter_flow_util.dart';
 import '/core/ui/flutter_flow_widgets.dart';
 import '/features/financeiro/presentation/pages/editar_relatorio_financeiro_page.dart';
 import '/features/financeiro/presentation/pages/novo_relatorio_financeiro_page.dart';
-import '/features/financeiro/presentation/widgets/vendas_por_mes_view.dart';
+import '/core/services/pdf_vendas_animais.dart';
+import '/domain/financeiro/relatorio_vendas.dart';
+import '/domain/financeiro/vendas_por_mes.dart';
+import '/features/financeiro/presentation/widgets/relatorio_vendas_animais_view.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -45,8 +48,9 @@ class _RelatorioFinanceiroPageState extends State<RelatorioFinanceiroPage>
     with SingleTickerProviderStateMixin {
   final scaffoldKey = GlobalKey<ScaffoldState>();
 
-  /// Abas "Relatórios" (mensais, preenchidos à mão) e "Vendas" (receita das
-  /// vendas de animais). O botão de novo relatório só vale na primeira.
+  /// Abas "Relatório Leite" (mensais, preenchidos à mão) e "Relatório Vendas
+  /// Animais" (receita das vendas de animais, com PDF). O botão de novo
+  /// relatório só vale na primeira; a de vendas tem o próprio rodapé.
   late final TabController _abas = TabController(length: 2, vsync: this)
     ..addListener(() => safeSetState(() {}));
 
@@ -306,21 +310,71 @@ class _RelatorioFinanceiroPageState extends State<RelatorioFinanceiroPage>
         children: [
           AbasPilula(
             controller: _abas,
-            abas: const [AbaPilula('Relatórios'), AbaPilula('Vendas')],
+            abas: const [
+              AbaPilula('Relatório Leite'),
+              AbaPilula('Relatório Vendas Animais'),
+            ],
           ),
           Expanded(
             child: TabBarView(
               controller: _abas,
               children: [
                 _listaRelatorios(context),
-                VendasPorMesView(
-                    propriedadePath: widget.uidPropriedade?.path ?? ''),
+                RelatorioVendasAnimaisView(
+                  propriedadePath: widget.uidPropriedade?.path ?? '',
+                  aoGerarPdf: _gerarPdfVendas,
+                ),
               ],
             ),
           ),
         ],
       ),
     );
+  }
+
+  /// PDF das vendas da tela. Propriedade e técnico vêm do ObjectBox, como no
+  /// Resumo do Rebanho, para funcionar offline.
+  Future<void> _gerarPdfVendas(
+      List<VendaResumo> vendas, PeriodoVendas periodo) async {
+    try {
+      final propriedade = widget.uidPropriedade == null
+          ? null
+          : PropriedadeRepository().getByFirestoreId(widget.uidPropriedade!.id);
+      final tecnico = widget.uidTecnico == null
+          ? null
+          : TecnicoRepository().getByFirestoreId(widget.uidTecnico!.id);
+      final pessoa = tecnico?.uidPerson == null
+          ? null
+          : PersonRepository().getByUid(tecnico!.uidPerson!);
+      final nomePropriedade =
+          propriedade?.displayName ?? widget.nomePropriedade ?? '';
+      final endereco = [propriedade?.endereco, propriedade?.cidade]
+          .where((s) => (s ?? '').trim().isNotEmpty)
+          .join(' - ');
+
+      final bytes = await montarPdfVendasAnimais(
+        vendas: vendas,
+        periodo: periodo,
+        cabecalho: CabecalhoRelatorio(
+          propriedade: nomePropriedade,
+          enderecoPropriedade: endereco,
+          tecnico: pessoa?.displayName ?? '',
+          empresaTecnico: pessoa?.empresa ?? '',
+          telefoneTecnico: pessoa?.phoneNumber ?? '',
+          emailTecnico: pessoa?.email ?? '',
+        ),
+        recursos: await carregarRecursosPdf(),
+        geradoEm: DateTime.now(),
+      );
+      await abrirPdfVendasAnimais(
+          bytes, nomeArquivoVendas(nomePropriedade, periodo));
+    } catch (e) {
+      debugPrint('Erro ao gerar o PDF de vendas: $e');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Não foi possível gerar o PDF.')),
+      );
+    }
   }
 
   /// Fonte única ObjectBox (offline-first): a lista vem do banco local e o
