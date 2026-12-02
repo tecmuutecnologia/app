@@ -4,7 +4,9 @@ import '/features/plano/presentation/aviso_limite_plano.dart';
 import '/data/backend.dart';
 import '/core/ui/app_card.dart';
 import '/core/ui/success_overlay.dart';
+import '/data/objectbox/repositories/acao_repository.dart';
 import '/data/objectbox/repositories/animal_repository.dart';
+import '/domain/animais/acao_parto.dart';
 import '/data/objectbox/repositories/tecnico_repository.dart';
 import '/features/animais/application/animal_struct_adapter.dart';
 import 'dart:async';
@@ -219,6 +221,34 @@ class _RegistrarPartoWidgetState extends State<RegistrarPartoWidget>
     }
   }
 
+  /// Grava a ação "Parto" na vaca (base do histórico de partos do
+  /// prontuário), com ou sem filhote cadastrado. A origem vem do parâmetro
+  /// recebido pela tela — o parto apaga `nomeTouroUltimaInseminacao` da vaca.
+  void _gravarAcaoParto(
+    String dtParto, {
+    String? filhoteUid,
+    String filhoteNome = '',
+    int filhoteBrinco = 0,
+    String? filhoteSexo,
+  }) {
+    final tecnicoPath = widget.uidTecnico?.path;
+    if (tecnicoPath == null) return;
+    unawaited(AcaoRepository().add(acaoDeParto(
+      tecnicoPath: tecnicoPath,
+      animalPath: widget.uidAnimaisProdutores?.path,
+      animalUidOffline: widget.uidAnimalOffline,
+      propriedadePath: widget.uidPropriedade?.path,
+      nomeMae: widget.nomeVacaAtual ?? '',
+      dtParto: dtParto,
+      origem: widget.nomeTourtoUltimaInseminacao ?? '',
+      agora: DateTime.now(),
+      filhoteUid: filhoteUid,
+      filhoteNome: filhoteNome,
+      filhoteBrinco: filhoteBrinco,
+      filhoteSexo: filhoteSexo,
+    )));
+  }
+
   Widget _conteudo(BuildContext context) {
     return Padding(
       padding: EdgeInsetsDirectional.fromSTEB(16.0, 2.0, 16.0, 16.0),
@@ -366,7 +396,8 @@ class _RegistrarPartoWidgetState extends State<RegistrarPartoWidget>
                       // no ObjectBox (online empurra na hora;
                       // offline enfileira e a cascata liga as
                       // ações ao bezerro quando ele sincroniza).
-                      await criarAnimalOffline(AnimaisProdutoresStruct(
+                      final filhoteUid =
+                          await criarAnimalOffline(AnimaisProdutoresStruct(
                         uidTecnicoPropriedade: widget.uidPropriedade,
                         nomeAnimal: _nomeTextController.text,
                         brincoAnimal: (_brincoTextController.text != '') &&
@@ -409,6 +440,16 @@ class _RegistrarPartoWidgetState extends State<RegistrarPartoWidget>
                             : 999999,
                         uidAnimalOffline: functions.criarUidRandom(),
                       ));
+
+                      // Histórico de partos: ação "Parto" ligada ao filhote.
+                      _gravarAcaoParto(
+                        _dtPartoTextController.text,
+                        filhoteUid: filhoteUid,
+                        filhoteNome: _nomeTextController.text,
+                        filhoteBrinco:
+                            int.tryParse(_brincoTextController.text) ?? 0,
+                        filhoteSexo: _sexoValue,
+                      );
 
                       // O bezerro é um animal como outro qualquer e conta na
                       // cota do técnico. Antes não contava: só a tela de
@@ -465,15 +506,16 @@ class _RegistrarPartoWidgetState extends State<RegistrarPartoWidget>
                 } else {
                   // Offline-first: atualiza a mãe (parto) no
                   // ObjectBox; sync enfileirado.
-                  await _registrarPartoMaeOfflineFirst(
-                    _dtPartoTextController.text != ''
-                        ? _dtPartoTextController.text
-                        : dateTimeFormat(
-                            "dd/MM/yyyy",
-                            getCurrentTimestamp,
-                            locale: FFLocalizations.of(context).languageCode,
-                          ),
-                  );
+                  final dtParto = _dtPartoTextController.text != ''
+                      ? _dtPartoTextController.text
+                      : dateTimeFormat(
+                          "dd/MM/yyyy",
+                          getCurrentTimestamp,
+                          locale: FFLocalizations.of(context).languageCode,
+                        );
+                  await _registrarPartoMaeOfflineFirst(dtParto);
+                  // Histórico de partos: parto sem filhote cadastrado.
+                  _gravarAcaoParto(dtParto);
                   Navigator.pop(context);
                   return;
                 }

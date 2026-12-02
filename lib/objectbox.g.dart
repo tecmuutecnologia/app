@@ -1024,7 +1024,7 @@ final _entities = <obx_int.ModelEntity>[
   obx_int.ModelEntity(
     id: const obx_int.IdUid(9, 7589645042423953833),
     name: 'AcaoEntity',
-    lastPropertyId: const obx_int.IdUid(23, 3432557841236651419),
+    lastPropertyId: const obx_int.IdUid(28, 8608652802522036204),
     flags: 0,
     properties: <obx_int.ModelProperty>[
       obx_int.ModelProperty(
@@ -1166,6 +1166,36 @@ final _entities = <obx_int.ModelEntity>[
         type: 9,
         flags: 2048,
         indexId: const obx_int.IdUid(23, 369470281308574824),
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(24, 2249641722234105001),
+        name: 'dtParto',
+        type: 9,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(25, 6537239449037023354),
+        name: 'filhoteUidAnimalOffline',
+        type: 9,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(26, 9102575688295840626),
+        name: 'filhoteNome',
+        type: 9,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(27, 7894726112492388347),
+        name: 'filhoteBrinco',
+        type: 6,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(28, 8608652802522036204),
+        name: 'filhoteSexo',
+        type: 9,
+        flags: 0,
       ),
     ],
     relations: <obx_int.ModelRelation>[],
@@ -3751,7 +3781,20 @@ obx_int.ModelDefinition getObjectBoxModel() {
         final uidAnimalOfflineOffset = object.uidAnimalOffline == null
             ? null
             : fbb.writeString(object.uidAnimalOffline!);
-        fbb.startTable(24);
+        final dtPartoOffset = object.dtParto == null
+            ? null
+            : fbb.writeString(object.dtParto!);
+        final filhoteUidAnimalOfflineOffset =
+            object.filhoteUidAnimalOffline == null
+            ? null
+            : fbb.writeString(object.filhoteUidAnimalOffline!);
+        final filhoteNomeOffset = object.filhoteNome == null
+            ? null
+            : fbb.writeString(object.filhoteNome!);
+        final filhoteSexoOffset = object.filhoteSexo == null
+            ? null
+            : fbb.writeString(object.filhoteSexo!);
+        fbb.startTable(29);
         fbb.addInt64(0, object.id);
         fbb.addOffset(1, firestoreIdOffset);
         fbb.addOffset(2, parentPathOffset);
@@ -3775,6 +3818,11 @@ obx_int.ModelDefinition getObjectBoxModel() {
         fbb.addBool(20, object.needsSync);
         fbb.addBool(21, object.isDeleted);
         fbb.addOffset(22, uidAnimalOfflineOffset);
+        fbb.addOffset(23, dtPartoOffset);
+        fbb.addOffset(24, filhoteUidAnimalOfflineOffset);
+        fbb.addOffset(25, filhoteNomeOffset);
+        fbb.addInt64(26, object.filhoteBrinco);
+        fbb.addOffset(27, filhoteSexoOffset);
         fbb.finish(fbb.endTable());
         return object.id;
       },
@@ -3844,6 +3892,24 @@ obx_int.ModelDefinition getObjectBoxModel() {
         final dtAbortoParam = const fb.StringReader(
           asciiOptimization: true,
         ).vTableGetNullable(buffer, rootOffset, 34);
+        final dtPartoParam = const fb.StringReader(
+          asciiOptimization: true,
+        ).vTableGetNullable(buffer, rootOffset, 50);
+        final filhoteUidAnimalOfflineParam = const fb.StringReader(
+          asciiOptimization: true,
+        ).vTableGetNullable(buffer, rootOffset, 52);
+        final filhoteNomeParam = const fb.StringReader(
+          asciiOptimization: true,
+        ).vTableGetNullable(buffer, rootOffset, 54);
+        final filhoteBrincoParam = const fb.Int64Reader().vTableGet(
+          buffer,
+          rootOffset,
+          56,
+          0,
+        );
+        final filhoteSexoParam = const fb.StringReader(
+          asciiOptimization: true,
+        ).vTableGetNullable(buffer, rootOffset, 58);
         final uidPropriedadePathParam = const fb.StringReader(
           asciiOptimization: true,
         ).vTableGetNullable(buffer, rootOffset, 36);
@@ -3885,6 +3951,11 @@ obx_int.ModelDefinition getObjectBoxModel() {
           dtDgMais: dtDgMaisParam,
           dtDgMenos: dtDgMenosParam,
           dtAborto: dtAbortoParam,
+          dtParto: dtPartoParam,
+          filhoteUidAnimalOffline: filhoteUidAnimalOfflineParam,
+          filhoteNome: filhoteNomeParam,
+          filhoteBrinco: filhoteBrincoParam,
+          filhoteSexo: filhoteSexoParam,
           uidPropriedadePath: uidPropriedadePathParam,
           dataDaAcao: dataDaAcaoParam,
           lastModified: lastModifiedParam,
@@ -6218,6 +6289,31 @@ class AcaoEntity_ {
   /// See [AcaoEntity.uidAnimalOffline].
   static final uidAnimalOffline = obx.QueryStringProperty<AcaoEntity>(
     _entities[8].properties[22],
+  );
+
+  /// See [AcaoEntity.dtParto].
+  static final dtParto = obx.QueryStringProperty<AcaoEntity>(
+    _entities[8].properties[23],
+  );
+
+  /// See [AcaoEntity.filhoteUidAnimalOffline].
+  static final filhoteUidAnimalOffline = obx.QueryStringProperty<AcaoEntity>(
+    _entities[8].properties[24],
+  );
+
+  /// See [AcaoEntity.filhoteNome].
+  static final filhoteNome = obx.QueryStringProperty<AcaoEntity>(
+    _entities[8].properties[25],
+  );
+
+  /// See [AcaoEntity.filhoteBrinco].
+  static final filhoteBrinco = obx.QueryIntegerProperty<AcaoEntity>(
+    _entities[8].properties[26],
+  );
+
+  /// See [AcaoEntity.filhoteSexo].
+  static final filhoteSexo = obx.QueryStringProperty<AcaoEntity>(
+    _entities[8].properties[27],
   );
 }
 

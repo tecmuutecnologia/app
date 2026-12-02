@@ -843,7 +843,7 @@
     },
     {
       "id": "9:7589645042423953833",
-      "lastPropertyId": "23:3432557841236651419",
+      "lastPropertyId": "28:8608652802522036204",
       "name": "AcaoEntity",
       "properties": [
         {
@@ -965,6 +965,31 @@
           "indexId": "23:369470281308574824",
           "type": 9,
           "flags": 2048
+        },
+        {
+          "id": "24:2249641722234105001",
+          "name": "dtParto",
+          "type": 9
+        },
+        {
+          "id": "25:6537239449037023354",
+          "name": "filhoteUidAnimalOffline",
+          "type": 9
+        },
+        {
+          "id": "26:9102575688295840626",
+          "name": "filhoteNome",
+          "type": 9
+        },
+        {
+          "id": "27:7894726112492388347",
+          "name": "filhoteBrinco",
+          "type": 6
+        },
+        {
+          "id": "28:8608652802522036204",
+          "name": "filhoteSexo",
+          "type": 9
         }
       ],
       "relations": []
