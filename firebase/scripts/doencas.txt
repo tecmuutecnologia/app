@@ -1,0 +1,107 @@
+Brucelose
+Tuberculose
+Leptospirose
+Salmonelose
+Pasteurelose
+Carbúnculo sintomático (manqueira)
+Botulismo
+Gangrena gasosa
+Tétano
+Actinobacilose
+Actinomicose
+Dermatofilose
+Mastite bacteriana
+Metrite bacteriana
+Endometrite
+Onfalite
+Poliartrite infecciosa
+Neosporose
+IBR (Rinotraqueíte infecciosa bovina)
+BVD (Diarreia viral bovina)
+Parainfluenza bovina (PI3)
+Leucose enzoótica bovina
+Babesiose
+Anaplasmose
+Coccidiose
+Haemoncose
+Criptosporidiose
+Miíase (bicheira)
+Hipocalcemia (febre do leite)
+Hipomagnesemia (tetania das pastagens)
+Cetose
+Esteatose hepática
+Acidose ruminal
+Alcalose ruminal
+Timpanismo ruminal
+Indigestão simples
+Indigestão vagal
+Deslocamento de abomaso à esquerda
+Deslocamento de abomaso à direita
+Torção de abomaso
+Reticuloperitonite traumática
+Raquitismo
+Osteomalácia
+Polioencefalomalácia
+Retenção de placenta
+Piometra
+Prolapso uterino
+Prolapso vaginal
+Torção uterina
+Distocia
+Orquite
+Epididimite
+Vesiculite seminal
+Hipoplasia testicular
+Balanopostite
+Vulvovaginite
+Enterotoxemia
+Úlcera de abomaso
+Impactação ruminal
+Timpanismo espumoso
+Timpanismo gasoso
+Obstrução intestinal
+Intussuscepção intestinal
+Torção intestinal
+Peritonite
+Reticulite
+Esofagite
+Prolapso retal
+Obstrução esofágica
+Pneumonia bacteriana
+Pneumonia viral
+Laminite
+Dermatite interdigital
+Erosão de talão
+Dermatite digital
+Pododermatite séptica
+Úlcera de sola
+Doença da linha branca
+Flegmão interdigital
+Necrobacilose interdigital
+Poliartrite
+Artrite séptica
+Osteoartrite
+Bursite
+Tendinite
+Fraturas
+Ruptura de ligamentos
+Luxações
+Paralisia do nervo obturador
+Paralisia do nervo radial
+Mastite clínica
+Mastite ambiental
+Mastite contagiosa
+Mastite gangrenosa
+Edema de úbere
+Lesões e fissuras de tetos
+Hipocalcemia
+Hipomagnesemia
+Carcinoma de células escamosas ocular
+Dermatite solar
+Fotossensibilização primária
+Fotossensibilização hepatógena
+Ceratoconjuntivite infecciosa
+Úlcera de córnea
+Hérnia umbilical
+Diarreia hemorrágica
+Síndrome do bezerro fraco
