@@ -1,0 +1,8 @@
+{
+  "name": "tecmuu-scripts-admin",
+  "private": true,
+  "description": "Scripts administrativos do Firestore (rodar manualmente com conta de serviço).",
+  "dependencies": {
+    "firebase-admin": "^12.7.0"
+  }
+}
