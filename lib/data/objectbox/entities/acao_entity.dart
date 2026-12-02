@@ -40,6 +40,16 @@ class AcaoEntity implements SyncableEntity {
   String? dtDgMais;
   String? dtDgMenos;
   String? dtAborto;
+
+  /// Ação "Parto": data do parto e o filhote (quando cadastrado). O vínculo é
+  /// o `uidAnimalOffline` do filhote, que existe desde a criação offline.
+  String? dtParto;
+  String? filhoteUidAnimalOffline;
+  String? filhoteNome;
+  int filhoteBrinco = 0;
+
+  /// 'Bezerras' ou 'Bezerros'.
+  String? filhoteSexo;
   String? uidPropriedadePath;
 
   @Property(type: PropertyType.date)
@@ -76,6 +86,11 @@ class AcaoEntity implements SyncableEntity {
     this.dtDgMais,
     this.dtDgMenos,
     this.dtAborto,
+    this.dtParto,
+    this.filhoteUidAnimalOffline,
+    this.filhoteNome,
+    this.filhoteBrinco = 0,
+    this.filhoteSexo,
     this.uidPropriedadePath,
     this.dataDaAcao,
     this.lastModified,
@@ -105,6 +120,11 @@ class AcaoEntity implements SyncableEntity {
       dtDgMais: data['dtDgMais'] as String?,
       dtDgMenos: data['dtDgMenos'] as String?,
       dtAborto: data['dtAborto'] as String?,
+      dtParto: data['dtParto'] as String?,
+      filhoteUidAnimalOffline: data['filhoteUidAnimalOffline'] as String?,
+      filhoteNome: data['filhoteNome'] as String?,
+      filhoteBrinco: (data['filhoteBrinco'] as num?)?.toInt() ?? 0,
+      filhoteSexo: data['filhoteSexo'] as String?,
       uidPropriedadePath: data['uidPropriedade']?.path,
       dataDaAcao: data['dataDaAcao'] != null
           ? (data['dataDaAcao'] as dynamic).toDate()
@@ -131,6 +151,11 @@ class AcaoEntity implements SyncableEntity {
       'dtDgMais': dtDgMais,
       'dtDgMenos': dtDgMenos,
       'dtAborto': dtAborto,
+      'dtParto': dtParto,
+      'filhoteUidAnimalOffline': filhoteUidAnimalOffline,
+      'filhoteNome': filhoteNome,
+      'filhoteBrinco': filhoteBrinco,
+      'filhoteSexo': filhoteSexo,
       'dataDaAcao': dataDaAcao,
     };
   }

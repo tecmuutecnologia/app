@@ -33,6 +33,8 @@ class IdentidadeSecao {
       IdentidadeSecao(Icons.biotech_rounded, Color(0xFF4F46E5));
   static const doencas =
       IdentidadeSecao(Icons.healing_rounded, Color(0xFFE11D48));
+  static const partos =
+      IdentidadeSecao(Icons.child_friendly_rounded, Color(0xFFE4589A));
 }
 
 /// Cabeçalho de uma seção da ficha: rótulo, filete até a borda e "Ver mais".
@@ -230,7 +232,9 @@ class LinhaProntuario extends StatelessWidget {
 /// Antes a seção vazia ocupava um bloco de cor inteiro sem nada dentro. Uma
 /// linha discreta diz a mesma coisa e devolve a tela ao conteúdo.
 class SecaoVazia extends StatelessWidget {
-  const SecaoVazia({super.key});
+  const SecaoVazia({super.key, this.texto = 'Nenhum registro'});
+
+  final String texto;
 
   @override
   Widget build(BuildContext context) {
@@ -241,7 +245,7 @@ class SecaoVazia extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(4.0, 14.0, 4.0, 14.0),
         child: Text(
-          'Nenhum registro',
+          texto,
           style: tema.bodySmall.override(
             color: tema.secondaryText,
             fontSize: 13.0,

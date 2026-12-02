@@ -132,7 +132,9 @@ class _PronAcoesPageState extends State<PronAcoesPage> {
           'PP',
           'DG+',
           'DG-',
-          'Inseminada PP'
+          'Inseminada PP',
+          // Tem seção própria ("Partos").
+          'Parto',
         },
       ),
       builder: (context, snapshot) {
