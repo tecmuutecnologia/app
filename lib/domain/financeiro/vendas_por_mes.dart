@@ -8,6 +8,9 @@ class VendaResumo {
     required this.data,
     required this.dtTexto,
     required this.valor,
+    this.nome = '',
+    this.brinco = 0,
+    this.categoria = '',
   });
 
   final String id;
@@ -15,6 +18,13 @@ class VendaResumo {
   final DateTime? data;
   final String dtTexto;
   final double valor;
+
+  /// Dados do animal no momento da venda (colunas do PDF).
+  final String nome;
+  final int brinco;
+
+  /// Grupo do animal (Vacas, Novilhas, Bezerras…).
+  final String categoria;
 }
 
 /// As vendas de um mês. `mes == null` é o grupo "Sem data".
