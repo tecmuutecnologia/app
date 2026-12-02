@@ -136,4 +136,54 @@ void main() {
       expect(p.filhoteUidAnimalOffline, 'uid-e');
     });
   });
+
+  group('historicoDe (outro aparelho: filhote sem uidAnimalOffline)', () {
+    final mae = AnimalEntity(
+        nomeAnimal: 'Star',
+        brincoAnimal: -1,
+        grupoAnimal: 'Vacas',
+        uidTecnicoPropriedadePath: 'tecnico/t/propriedades/p');
+    final acao = AcaoEntity(
+      acao: 'Parto',
+      dtParto: '01/12/2026',
+      touroInseminacao: 'Captain',
+      filhoteUidAnimalOffline: 'uid-so-no-aparelho-1',
+      filhoteNome: 'Estrelinha',
+      filhoteBrinco: 2310,
+      filhoteSexo: 'Bezerras',
+    );
+    // Baixado do Firestore: sem uidAnimalOffline, com firestoreId.
+    final filhoteBaixado = AnimalEntity(
+      firestoreId: 'F1',
+      nomeAnimal: 'Estrelinha',
+      brincoAnimal: 2310,
+      grupoAnimal: 'Bezerras',
+      dtNascimento: '01/12/2026',
+      vaca: 'Star - -1',
+      touro: 'Captain',
+      uidTecnicoPropriedadePath: 'tecnico/t/propriedades/p',
+    );
+
+    test('não aparece em dobro e a ação ganha o firestoreId do filhote', () {
+      final h = historicoDe(mae: mae, acoes: [acao], animais: [filhoteBaixado]);
+      expect(h.length, 1);
+      expect(h.single.recuperado, isFalse);
+      expect(h.single.filhoteFirestoreId, 'F1');
+    });
+
+    test('filhote de outra data não é confundido', () {
+      final outro = AnimalEntity(
+        firestoreId: 'F2',
+        nomeAnimal: 'Estrelinha',
+        brincoAnimal: 2310,
+        grupoAnimal: 'Bezerras',
+        dtNascimento: '01/12/2025',
+        vaca: 'Star - -1',
+        uidTecnicoPropriedadePath: 'tecnico/t/propriedades/p',
+      );
+      final h = historicoDe(mae: mae, acoes: [acao], animais: [outro]);
+      expect(h.length, 2);
+      expect(h.where((p) => p.recuperado).single.filhoteFirestoreId, 'F2');
+    });
+  });
 }

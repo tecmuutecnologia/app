@@ -230,9 +230,15 @@ class _ProntuarioAnimalPageState extends ConsumerState<ProntuarioAnimalPage> {
         : (uid != null && uid.isNotEmpty
             ? repo.getByUidAnimalOffline(uid)
             : null);
-    if (filhote == null) return;
-    final item = animalEntityToStruct(filhote);
-    if (item.uidAnimal == null) return;
+    final item = filhote == null ? null : animalEntityToStruct(filhote);
+    if (item?.uidAnimal == null) {
+      // Filhote criado offline e ainda sem documento, ou ainda não baixado
+      // neste aparelho: avisa em vez de o toque não fazer nada.
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text(
+              'O filhote ainda não foi sincronizado. Tente de novo em instantes.')));
+      return;
+    }
     context.pushNamed(
       ProntuarioAnimalPage.routeName,
       queryParameters: {
@@ -245,7 +251,7 @@ class _ProntuarioAnimalPageState extends ConsumerState<ProntuarioAnimalPage> {
         'emailPropriedade':
             serializeParam(widget.emailPropriedade, ParamType.String),
         'uidAnimaisProdutores':
-            serializeParam(item.uidAnimal, ParamType.DocumentReference),
+            serializeParam(item!.uidAnimal, ParamType.DocumentReference),
         'grupoPredominante': serializeParam(item.grupoAnimal, ParamType.String),
         'visitaPresencial':
             serializeParam(widget.visitaPresencial, ParamType.bool),
