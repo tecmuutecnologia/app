@@ -18,4 +18,5 @@ fi
 
 [[ -d node_modules/firebase-admin ]] || npm install --silent
 
-GOOGLE_APPLICATION_CREDENTIALS="$CHAVE" node atualizar_doencas.js "${@:2}"
+GOOGLE_APPLICATION_CREDENTIALS="$CHAVE" node atualizar_lista_sanitaria.js \
+  --tipo "Doença" --lista doencas.txt "${@:2}"

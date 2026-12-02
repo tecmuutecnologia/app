@@ -1,24 +1,25 @@
 #!/usr/bin/env node
 /**
- * Substitui a lista de doenças do app (coleção `calendario_sanitario`,
- * documentos com tipo == 'Doença') pela lista de `doencas.txt`.
+ * Substitui uma das listas do calendário sanitário do app (coleção
+ * `calendario_sanitario`: doenças, vacinas e exames, separados por `tipo`)
+ * pela lista de um arquivo de texto (um nome por linha).
  *
- * Exames e vacinas (outros `tipo`) NÃO são tocados. As ações sanitárias já
- * registradas guardam o nome da doença como texto, então o histórico dos
- * animais não muda.
+ * Só o `tipo` pedido é tocado. As ações sanitárias já registradas guardam o
+ * nome como texto, então o histórico dos animais não muda.
  *
  * As regras do Firestore proíbem o app de alterar/apagar essa coleção; por
  * isso o script usa uma conta de serviço (Admin SDK, ignora as regras).
  *
- * Uso (na pasta firebase/scripts):
- *   npm install
- *   GOOGLE_APPLICATION_CREDENTIALS=/caminho/conta-servico.json node atualizar_doencas.js
+ * Uso (na pasta firebase/scripts) — prefira os atalhos rodar_doencas.sh e
+ * rodar_vacinas.sh:
+ *   GOOGLE_APPLICATION_CREDENTIALS=/caminho/conta-servico.json \
+ *     node atualizar_lista_sanitaria.js --tipo Vacina --lista vacinas.txt
  *       → só MOSTRA o que mudaria (não grava nada)
- *   GOOGLE_APPLICATION_CREDENTIALS=... node atualizar_doencas.js --aplicar
- *       → salva um backup JSON das doenças atuais e aplica a troca
+ *   ... --aplicar
+ *       → salva um backup JSON da lista atual e aplica a troca
  *
- * Doença que já existe com o mesmo nome é mantida (mesmo documento); as que
- * não estão na lista nova são apagadas; as novas são criadas.
+ * Item que já existe com o mesmo nome é mantido (mesmo documento); os que
+ * não estão na lista nova são apagados; os novos são criados.
  */
 'use strict';
 
@@ -28,14 +29,26 @@ const admin = require('firebase-admin');
 
 const PROJETO = 'project-tecmuu-app';
 const COLECAO = 'calendario_sanitario';
-const TIPO = 'Doença';
 const aplicar = process.argv.includes('--aplicar');
+
+function argumento(nome) {
+  const i = process.argv.indexOf(nome);
+  return i >= 0 ? process.argv[i + 1] : undefined;
+}
+
+const TIPOS = ['Doença', 'Vacina', 'Exame'];
+const TIPO = argumento('--tipo');
+const LISTA = argumento('--lista');
+if (!TIPOS.includes(TIPO) || !LISTA) {
+  console.error(`Uso: --tipo ${TIPOS.join('|')} --lista arquivo.txt [--aplicar]`);
+  process.exit(1);
+}
 
 /** Chave de comparação: sem diferença de maiúsculas/espaços. */
 const chave = (s) => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase();
 
 function lerListaNova() {
-  const texto = fs.readFileSync(path.join(__dirname, 'doencas.txt'), 'utf8');
+  const texto = fs.readFileSync(path.resolve(__dirname, LISTA), 'utf8');
   const vistas = new Map();
   for (const linha of texto.split(/\r?\n/)) {
     const nome = linha.trim().replace(/\s+/g, ' ');
@@ -79,8 +92,8 @@ async function main() {
   }
 
   console.log(`Projeto: ${PROJETO} · coleção: ${COLECAO} · tipo: ${TIPO}`);
-  console.log(`Hoje no Firestore: ${atuais.length} doenças`);
-  console.log(`Lista nova: ${nova.size} doenças\n`);
+  console.log(`Hoje no Firestore: ${atuais.length} itens`);
+  console.log(`Lista nova (${LISTA}): ${nova.size} itens\n`);
   console.log(`Mantidas (mesmo nome): ${manter.length}`);
   manter.forEach((d) => console.log(`  = ${d.descricao}`));
   console.log(`\nApagadas: ${apagar.length}`);
@@ -94,9 +107,11 @@ async function main() {
   }
 
   const backup = path.join(
-    __dirname, `backup_doencas_${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
+    __dirname,
+    `backup_${chave(TIPO).normalize('NFD').replace(/[^a-z]/g, '')}_` +
+      `${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
   fs.writeFileSync(backup, JSON.stringify(atuais, null, 2));
-  console.log(`\nBackup das doenças atuais: ${backup}`);
+  console.log(`\nBackup da lista atual: ${backup}`);
 
   // Lotes de até 450 operações (limite do Firestore: 500).
   const ops = [
@@ -111,7 +126,7 @@ async function main() {
   }
 
   const depois = await db.collection(COLECAO).where('tipo', '==', TIPO).get();
-  console.log(`Pronto. Agora há ${depois.size} doenças no Firestore.`);
+  console.log(`Pronto. Agora há ${depois.size} itens do tipo ${TIPO}.`);
 }
 
 main().catch((e) => {
