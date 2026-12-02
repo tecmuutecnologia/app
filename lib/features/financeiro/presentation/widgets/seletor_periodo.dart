@@ -84,7 +84,7 @@ class SeletorPeriodo extends StatelessWidget {
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerRight,
                     child: Text(
-                      periodo.ehTudo ? textoTudo : periodo.descricao,
+                      descricaoPeriodo(periodo, tudo: textoTudo),
                       maxLines: 1,
                       style: GoogleFonts.readexPro(
                           fontSize: 12.0, color: tema.secondaryText),

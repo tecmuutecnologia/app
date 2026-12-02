@@ -40,7 +40,8 @@ Future<Uint8List> montarPdfLeite({
     pageFormat: PdfPageFormat.a4.landscape,
     margin: const pw.EdgeInsets.fromLTRB(32, 24, 32, 24),
     maxPages: 200,
-    header: (ctx) => cabecalhoPaginaPdf(logo, titulo, periodo),
+    header: (ctx) =>
+        cabecalhoPaginaPdf(logo, titulo, periodo, tudo: 'Todos os relatórios'),
     footer: (ctx) => rodapePdf(ctx, geradoEm),
     build: (ctx) => [
       identificacaoPdf(cabecalho),

@@ -20,3 +20,26 @@ Arquivos: regras em `lib/domain/financeiro/relatorio_vendas.dart`; PDF em
 `lib/core/services/pdf_vendas_animais.dart`; aba em
 `lib/features/financeiro/presentation/widgets/relatorio_vendas_animais_view.dart`.
 Desenho: `docs/superpowers/specs/2026-12-01-relatorio-vendas-animais-design.md`.
+
+## Relatório Leite (mesma tela)
+
+A aba **"Relatório Leite"** usa o mesmo seletor de período (padrão Este ano;
+em "Tudo" mostra "Todos os relatórios"), filtrando pela data do relatório.
+
+- **Resumo da produção:** Litros no período · Recebido · **Líquido** (somas)
+  e Média L/dia · Preço médio/L · Custo médio/L (médias simples entre os
+  relatórios que têm o valor; sem valor → "—").
+- Os valores gravados como texto ("R$ 15.000,00", "-R$ 1.000,00", "2.5")
+  são lidos por `valorDeTexto`; vazio/inválido não entra em soma nem média.
+- Rodapé com **Novo relatório** e **Gerar PDF** lado a lado.
+- **PDF "Relatório de Produção Leiteira"**, A4 paisagem: mesmo cabeçalho/rodapé
+  do de vendas, 6 cartões, tabela Data · Vacas em lactação · Litros no mês ·
+  L/dia · Preço/L · Recebido · Despesas · Líquido · Custo/L e linha TOTAL.
+  Um ano (12 meses + TOTAL) cabe numa página.
+
+Arquivos: `lib/domain/financeiro/relatorio_leite.dart`,
+`lib/core/services/pdf_leite.dart`, peças comuns em
+`lib/core/services/pdf_comum.dart`, aba em
+`lib/features/financeiro/presentation/widgets/relatorio_leite_view.dart`,
+seletor em `.../widgets/seletor_periodo.dart`.
+Desenho: `docs/superpowers/specs/2026-12-01-relatorio-leite-periodo-pdf-design.md`.

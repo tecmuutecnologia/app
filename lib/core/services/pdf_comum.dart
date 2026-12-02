@@ -71,7 +71,8 @@ pw.Document documentoPdf(String titulo, RecursosPdf recursos) => pw.Document(
     );
 
 pw.Widget cabecalhoPaginaPdf(
-        pw.ImageProvider logo, String titulo, PeriodoVendas periodo) =>
+        pw.ImageProvider logo, String titulo, PeriodoVendas periodo,
+        {String tudo = 'Todas as vendas'}) =>
     pw.Container(
       margin: const pw.EdgeInsets.only(bottom: 14),
       padding: const pw.EdgeInsets.only(bottom: 10),
@@ -106,7 +107,7 @@ pw.Widget cabecalhoPaginaPdf(
                       fontWeight: pw.FontWeight.bold,
                       color: kPdfEscuro)),
               pw.SizedBox(height: 2),
-              pw.Text('Período: ${periodo.descricao}',
+              pw.Text('Período: ${descricaoPeriodo(periodo, tudo: tudo)}',
                   style:
                       const pw.TextStyle(fontSize: 9, color: kPdfCinzaTexto)),
             ],

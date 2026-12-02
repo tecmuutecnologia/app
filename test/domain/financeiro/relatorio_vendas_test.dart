@@ -102,4 +102,16 @@ void main() {
       expect(r.porCategoria.keys, ['Sem categoria']);
     });
   });
+
+  test('descricaoPeriodo: texto próprio para "tudo"', () {
+    expect(
+        descricaoPeriodo(const PeriodoVendas.tudo(),
+            tudo: 'Todos os relatórios'),
+        'Todos os relatórios');
+    expect(
+        descricaoPeriodo(
+            PeriodoVendas(DateTime(2026, 1, 1), DateTime(2026, 12, 31)),
+            tudo: 'x'),
+        '01/01/2026 a 31/12/2026');
+  });
 }

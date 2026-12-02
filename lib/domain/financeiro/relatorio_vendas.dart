@@ -40,6 +40,11 @@ class PeriodoVendas {
   }
 }
 
+/// Descrição do período com um texto próprio para "tudo" (o relatório de
+/// leite não fala em "vendas").
+String descricaoPeriodo(PeriodoVendas p, {required String tudo}) =>
+    p.ehTudo ? tudo : p.descricao;
+
 /// Período de cada atalho a partir de [hoje]. `personalizado` não tem
 /// atalho: vem do seletor de datas.
 PeriodoVendas periodoDoAtalho(AtalhoPeriodo atalho, DateTime hoje) =>
