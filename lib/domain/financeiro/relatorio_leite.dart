@@ -4,7 +4,14 @@
 /// Desenho: docs/superpowers/specs/2026-12-01-relatorio-leite-periodo-pdf-design.md
 library;
 
+import 'package:intl/intl.dart';
+
 import 'relatorio_vendas.dart';
+
+final _milhar = NumberFormat.decimalPattern('pt_BR');
+
+/// Litros no padrão brasileiro: `6.000 L`.
+String formatarLitros(num litros) => '${_milhar.format(litros)} L';
 
 /// Valor gravado como texto no relatório de leite.
 ///

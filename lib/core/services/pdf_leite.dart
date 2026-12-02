@@ -15,9 +15,6 @@ import '/domain/financeiro/vendas_por_mes.dart' show formatarReais;
 import 'pdf_comum.dart';
 
 final _data = DateFormat('dd/MM/yyyy');
-final _milhar = NumberFormat.decimalPattern('pt_BR');
-
-String litrosTexto(num litros) => '${_milhar.format(litros)} L';
 
 /// Valor em reais ou "—" quando o relatório não tem o dado.
 String reaisOuTraco(double? v) => v == null ? '—' : formatarReais(v);
@@ -49,14 +46,14 @@ Future<Uint8List> montarPdfLeite({
       identificacaoPdf(cabecalho),
       pw.SizedBox(height: 10),
       cartoesPdf([
-        ('Litros no período', litrosTexto(r.litros), false),
+        ('Litros no período', formatarLitros(r.litros), false),
         ('Recebido', formatarReais(r.recebido), false),
         ('Líquido', formatarReais(r.liquido), true),
         (
           'Média L/dia',
           r.mediaLitrosDia == null
               ? '—'
-              : litrosTexto(r.mediaLitrosDia!.round()),
+              : formatarLitros(r.mediaLitrosDia!.round()),
           false
         ),
         ('Preço médio/L', reaisOuTraco(r.precoMedio), false),
@@ -104,8 +101,8 @@ pw.Widget _tabela(List<LinhaLeite> linhas, ResumoLeite r) {
         [
           l.data == null ? '—' : _data.format(l.data!),
           l.vacasLactacao > 0 ? '${l.vacasLactacao}' : '—',
-          l.litrosMes > 0 ? litrosTexto(l.litrosMes) : '—',
-          l.litrosDia > 0 ? litrosTexto(l.litrosDia) : '—',
+          l.litrosMes > 0 ? formatarLitros(l.litrosMes) : '—',
+          l.litrosDia > 0 ? formatarLitros(l.litrosDia) : '—',
           reaisOuTraco(l.precoLitro),
           reaisOuTraco(l.recebido),
           reaisOuTraco(l.despesas),
@@ -116,7 +113,7 @@ pw.Widget _tabela(List<LinhaLeite> linhas, ResumoLeite r) {
       [
         'TOTAL',
         '${linhas.length} ${linhas.length == 1 ? 'mês' : 'meses'}',
-        litrosTexto(r.litros),
+        formatarLitros(r.litros),
         '—',
         '—',
         formatarReais(r.recebido),
