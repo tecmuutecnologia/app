@@ -44,6 +44,12 @@ void main() {
       expect(valorDeTexto('1500.0'), 1500);
     });
 
+    test('NaN e infinito (custo/L com litros zerados) são null', () {
+      expect(valorDeTexto('NaN'), isNull);
+      expect(valorDeTexto('R\$ ∞'), isNull);
+      expect(valorDeTexto('Infinity'), isNull);
+    });
+
     test('vazio ou inválido é null', () {
       expect(valorDeTexto(''), isNull);
       expect(valorDeTexto(null), isNull);
@@ -89,6 +95,14 @@ void main() {
       expect(r.mediaLitrosDia, isNull);
       expect(r.precoMedio, isNull);
       expect(r.custoMedio, isNull);
+    });
+
+    test('preço zero (campo não preenchido) não entra na média', () {
+      final r = resumirLeite([
+        linha(data: DateTime(2026, 1, 1), preco: 0),
+        linha(data: DateTime(2026, 2, 1), preco: 2.4),
+      ]);
+      expect(r.precoMedio, 2.4);
     });
 
     test('L/dia zero não entra na média', () {

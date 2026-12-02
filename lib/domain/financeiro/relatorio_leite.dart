@@ -28,7 +28,8 @@ double? valorDeTexto(String? texto) {
   t = t.replaceAll('R\$', '').replaceAll('-', '');
   if (brasileiro) t = t.replaceAll('.', '').replaceAll(',', '.');
   final v = double.tryParse(t);
-  if (v == null) return null;
+  // "NaN"/infinito: custo/L gravado com litros zerados — não é um valor.
+  if (v == null || !v.isFinite) return null;
   return negativo ? -v : v;
 }
 
@@ -106,6 +107,10 @@ ResumoLeite resumirLeite(List<LinhaLeite> linhas) => ResumoLeite(
       despesas: _soma(linhas.map((l) => l.despesas)),
       mediaLitrosDia: _media(
           linhas.where((l) => l.litrosDia > 0).map((l) => l.litrosDia * 1.0)),
-      precoMedio: _media(linhas.map((l) => l.precoLitro).whereType<double>()),
+      // Preço 0 = campo não preenchido no formulário: não puxa a média.
+      precoMedio: _media(linhas
+          .map((l) => l.precoLitro)
+          .whereType<double>()
+          .where((p) => p > 0)),
       custoMedio: _media(linhas.map((l) => l.custoLitro).whereType<double>()),
     );
