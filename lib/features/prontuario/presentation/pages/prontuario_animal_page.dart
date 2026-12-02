@@ -15,6 +15,11 @@ import '/features/prontuario/presentation/pages/pron_cios_page.dart';
 import '/features/prontuario/presentation/pages/pron_diag_gestacao_page.dart';
 import '/features/prontuario/presentation/pages/pron_inseminacoes_page.dart';
 import '/features/prontuario/presentation/pages/pron_sanitario_page.dart';
+import '/features/prontuario/presentation/pages/pron_partos_page.dart';
+import '/features/prontuario/presentation/widgets/partos/secao_partos.dart';
+import '/features/animais/application/animal_struct_adapter.dart'
+    show animalEntityToStruct;
+import '/domain/animais/historico_partos.dart';
 import '/domain/animais/dias_desde.dart';
 import '/domain/animais/ordenacao_animal.dart';
 import '/features/animais/application/animais_providers.dart';
@@ -192,6 +197,63 @@ class _ProntuarioAnimalPageState extends ConsumerState<ProntuarioAnimalPage> {
     );
   }
 
+  /// Seção "Partos" — só para fêmeas (vacas, novilhas e bezerras).
+  Widget _secaoPartos(BuildContext context) {
+    final ref = widget.uidAnimaisProdutores;
+    if (ref == null) return const SizedBox.shrink();
+    final mae = AnimalRepository().getByFirestoreId(ref.id);
+    if (mae == null || !mostraPartos(mae.grupoAnimal)) {
+      return const SizedBox.shrink();
+    }
+    return SecaoPartos(
+      mae: mae,
+      maePath: ref.path,
+      aoAbrirFilhote: _abrirFilhote,
+      aoVerMais: () => Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => PronPartosPage(
+          mae: mae,
+          maePath: ref.path,
+          aoAbrirFilhote: _abrirFilhote,
+        ),
+      )),
+    );
+  }
+
+  /// Abre o prontuário do filhote de um parto (se ele já tem caminho no
+  /// Firestore — o prontuário trabalha com o documento).
+  void _abrirFilhote(PartoHistorico parto) {
+    final repo = AnimalRepository();
+    final uid = parto.filhoteUidAnimalOffline;
+    final id = parto.filhoteFirestoreId;
+    final filhote = (id != null && id.isNotEmpty)
+        ? repo.getByFirestoreId(id)
+        : (uid != null && uid.isNotEmpty
+            ? repo.getByUidAnimalOffline(uid)
+            : null);
+    if (filhote == null) return;
+    final item = animalEntityToStruct(filhote);
+    if (item.uidAnimal == null) return;
+    context.pushNamed(
+      ProntuarioAnimalPage.routeName,
+      queryParameters: {
+        'uidPropriedade':
+            serializeParam(widget.uidPropriedade, ParamType.DocumentReference),
+        'nomePropriedade':
+            serializeParam(widget.nomePropriedade, ParamType.String),
+        'uidTecnico':
+            serializeParam(widget.uidTecnico, ParamType.DocumentReference),
+        'emailPropriedade':
+            serializeParam(widget.emailPropriedade, ParamType.String),
+        'uidAnimaisProdutores':
+            serializeParam(item.uidAnimal, ParamType.DocumentReference),
+        'grupoPredominante': serializeParam(item.grupoAnimal, ParamType.String),
+        'visitaPresencial':
+            serializeParam(widget.visitaPresencial, ParamType.bool),
+        'diasDg': serializeParam(widget.diasDg, ParamType.String),
+      }.withoutNulls,
+    );
+  }
+
   Widget _conteudo(BuildContext context) {
     return Container(
       width: 500.0,
@@ -226,6 +288,7 @@ class _ProntuarioAnimalPageState extends ConsumerState<ProntuarioAnimalPage> {
             _listaDiagGestacao(context),
             _tituloCios(context),
             _listaCios(context),
+            _secaoPartos(context),
             _tituloVacinas(context),
             _listaVacinas(context),
             _tituloExames(context),
@@ -419,7 +482,9 @@ class _ProntuarioAnimalPageState extends ConsumerState<ProntuarioAnimalPage> {
                 'PP',
                 'DG+',
                 'DG-',
-                'Inseminada PP'
+                'Inseminada PP',
+                // Tem seção própria ("Partos").
+                'Parto',
               },
               limite: 3,
             ),

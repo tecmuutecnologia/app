@@ -34,7 +34,14 @@ bool filhoteEhDaMae({
   final esperado = nome.isNotEmpty && brinco.isNotEmpty
       ? '$nome - $brinco'
       : (brinco.isNotEmpty ? brinco : nome);
-  return esperado.isNotEmpty && vaca == _norm(esperado);
+  if (esperado.isNotEmpty && vaca == _norm(esperado)) return true;
+  // Vaca sem brinco: o lançamento grava o brinco "-1" (ou "0") mesmo assim,
+  // ficando "Nome - -1" no filhote.
+  return nome.isNotEmpty &&
+      brinco.isEmpty &&
+      (vaca == _norm('$nome - $brincoMae') ||
+          vaca == _norm('$nome - -1') ||
+          vaca == _norm('$nome - 0'));
 }
 
 class PartoHistorico {

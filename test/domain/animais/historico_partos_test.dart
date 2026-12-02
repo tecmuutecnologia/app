@@ -39,6 +39,18 @@ void main() {
           isTrue);
     });
 
+    test('mãe sem brinco gravada como "Nome - -1" (formato do lançamento)',
+        () {
+      expect(
+          filhoteEhDaMae(
+              vacaDoFilhote: 'Star - -1', nomeMae: 'Star', brincoMae: -1),
+          isTrue);
+      expect(
+          filhoteEhDaMae(
+              vacaDoFilhote: 'Star - 0', nomeMae: 'Star', brincoMae: 0),
+          isTrue);
+    });
+
     test('outra vaca ou vazio não casa', () {
       expect(
           filhoteEhDaMae(
