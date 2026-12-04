@@ -18,6 +18,7 @@ import '../../core/sync/fonte_download.dart';
 import '../../core/sync/gravar_no_id_definitivo.dart';
 import '../../core/sync/trava_de_envio.dart';
 import '../../core/sync/janela_pull.dart';
+import '../../core/sync/marca_sync.dart';
 import '../../core/sync/queue_payload_codec.dart';
 import '../../core/sync/reconciliacao_animais.dart';
 import '../../core/sync/reparo_visitas.dart';
@@ -348,6 +349,7 @@ class OfflineFirstSyncService {
 
       // Marca sincronização inicial como completa
       _updateSyncMetadata('initial_download', DateTime.now(), complete: true);
+      _registrarPullNoServidor();
       // O download acima já gravou as propriedades no path correto — dispensa o
       // reparo pontual em instalações novas.
       _updateSyncMetadata(_kReparoPathPropriedades, DateTime.now(),
@@ -2166,25 +2168,51 @@ class OfflineFirstSyncService {
     final alvos = _alvosLocais();
     if (alvos.isEmpty) return;
 
-    await _pullColecao(
+    final animais = await _pullColecao(
       etapa: SyncEtapa.animais,
       alvos: alvos.where((a) => a.tipo == TipoEscuta.animais).toList(),
     );
-    await _pullColecao(
+    final acoes = await _pullColecao(
       etapa: SyncEtapa.acoes,
       alvos: alvos.where((a) => a.tipo == TipoEscuta.acoes).toList(),
     );
     // Receituário: visitas, tratamentos e recomendações dividem a marca da
     // etapa `financeiro`, a mesma que o download completo usa para eles.
-    await _pullColecao(
+    final receituario = await _pullColecao(
       etapa: SyncEtapa.financeiro,
       alvos:
           alvos.where((a) => _etapaDe(a.tipo) == SyncEtapa.financeiro).toList(),
     );
+    if (animais && acoes && receituario) _registrarPullNoServidor();
   }
 
+  static const String _kUltimoPullServidor = 'ultimo_pull_servidor';
+
+  /// Quando o aparelho conseguiu, pela última vez, ler TUDO do servidor (não
+  /// do cache). Base da rede de segurança de [puxarAlteracoes].
+  void _registrarPullNoServidor() {
+    final linha = _marcaPorChave(_kUltimoPullServidor) ??
+        SyncMetadataEntity(collectionName: _kUltimoPullServidor);
+    linha.lastIncrementalSync = DateTime.now().toUtc();
+    _objectBox.syncMetadataBox.put(linha);
+  }
+
+  /// `lastModified` (hora do servidor) de cada documento recebido.
+  static Iterable<DateTime?> _lastModifiedDe(
+          List<QueryDocumentSnapshot<Map<String, dynamic>>> docs) =>
+      docs.map((d) {
+        final v = d.data()['lastModified'];
+        return v is Timestamp ? v.toDate() : null;
+      });
+
   /// Executa o delta de UMA etapa (em todos os alvos dela) e avança a marca.
-  Future<void> _pullColecao({
+  ///
+  /// A leitura é SÓ do servidor: com internet instável o `get()` padrão
+  /// devolve o cache sem erro, e a marca avançava sobre dados que não tinham
+  /// descido (aparelho que volta depois de dias parado ficava "congelado").
+  /// A marca avança para o `lastModified` mais recente recebido — hora do
+  /// servidor, não do relógio do aparelho. Devolve `true` se leu tudo.
+  Future<bool> _pullColecao({
     required SyncEtapa etapa,
     required List<AlvoEscuta> alvos,
     // Falso quando só uma parte dos alvos da etapa foi lida (o receituário de
@@ -2192,6 +2220,7 @@ class OfflineFirstSyncService {
     bool avancarMarcaDaEtapa = true,
   }) async {
     final chaveEtapa = SyncCheckpoint.chaveDe(etapa);
+    final recebidosDaEtapa = <DateTime?>[];
 
     try {
       // Cada alvo le a SUA marca: os de escuta compartilham a da etapa, os de
@@ -2201,23 +2230,32 @@ class OfflineFirstSyncService {
         final marca = _marcaPorChave(chave);
         final desde = JanelaPull.desde(marca?.lastIncrementalSync);
 
-        final snapshot = await _consultaDelta(alvo, desde).get();
+        final snapshot = await _consultaDelta(alvo, desde)
+            .get(const GetOptions(source: Source.server));
         if (snapshot.docs.isNotEmpty) {
           _aplicarDelta(alvo, snapshot.docs);
           debugPrint('↓ ${snapshot.docs.length} ${etapa.name} atualizado(s)');
         }
+        final recebidos = _lastModifiedDe(snapshot.docs).toList();
 
         // So os alvos de pull avancam aqui: a marca da etapa e avancada uma
         // vez no fim, depois de todos os alvos dela terem sido lidos.
-        if (alvo.apenasPull) _avancarMarca(chave, marca);
+        if (alvo.apenasPull) {
+          _avancarMarca(chave, marca, recebidos);
+        } else {
+          recebidosDaEtapa.addAll(recebidos);
+        }
       }
       if (avancarMarcaDaEtapa) {
-        _avancarMarca(chaveEtapa, _marcaPorChave(chaveEtapa));
+        _avancarMarca(chaveEtapa, _marcaPorChave(chaveEtapa), recebidosDaEtapa);
       }
+      return true;
     } catch (e) {
       // Pull é oportunista: falhar aqui não pode derrubar o push que vem em
-      // seguida nem marcar o app como quebrado.
+      // seguida nem marcar o app como quebrado. Sem servidor (offline ou
+      // instável) cai aqui e a marca NÃO avança.
       debugPrint('⚠️ Pull de ${etapa.name} falhou: $e');
+      return false;
     }
   }
 
@@ -2242,9 +2280,13 @@ class OfflineFirstSyncService {
       .build()
       .findFirst();
 
-  void _avancarMarca(String chave, SyncMetadataEntity? marca) {
+  void _avancarMarca(
+      String chave, SyncMetadataEntity? marca, Iterable<DateTime?> recebidos) {
+    final nova = marcaApos(
+        atual: marca?.lastIncrementalSync, lastModifiedRecebidos: recebidos);
+    if (nova == null || nova == marca?.lastIncrementalSync) return;
     final linha = marca ?? SyncMetadataEntity(collectionName: chave);
-    linha.lastIncrementalSync = DateTime.now().toUtc();
+    linha.lastIncrementalSync = nova;
     _objectBox.syncMetadataBox.put(linha);
   }
 
@@ -2398,7 +2440,51 @@ class OfflineFirstSyncService {
   /// receituário. Antes do primeiro download completo não faz nada.
   Future<void> puxarAlteracoes() async {
     if (needsInitialSync()) return;
+    if (await _ressincronizarSeParadoHaMuitoTempo()) return;
     await _pullRemoteChanges();
+  }
+
+  bool _ressincronizando = false;
+
+  /// Rede de segurança: aparelho que ficou mais de [kLimiteSemSincronizar]
+  /// sem falar com o servidor (ex.: celular na manutenção) refaz o download
+  /// completo sozinho — o que antes exigia deslogar. Envia as pendências
+  /// locais ANTES, para o download não passar por cima delas.
+  Future<bool> _ressincronizarSeParadoHaMuitoTempo() async {
+    if (!_isOnline || _ressincronizando) return false;
+    if (!precisaRessincronizar(
+      ultimoPullServidor:
+          _marcaPorChave(_kUltimoPullServidor)?.lastIncrementalSync,
+      agora: DateTime.now(),
+    )) {
+      return false;
+    }
+    final userId = FirebaseAuth.instance.currentUser?.uid ?? _lastUserId;
+    if (userId == null) return false;
+
+    _ressincronizando = true;
+    try {
+      debugPrint('🔁 Aparelho parado há mais de '
+          '${kLimiteSemSincronizar.inDays} dias: refazendo o download completo');
+      await syncPendingChangesToFirestore();
+      await performFullDownload(
+        userId: userId,
+        // Técnico "fantasma" (doc de técnico com o uid de um produtor): só é
+        // técnico quem é dono de alguma propriedade local.
+        ehProdutor: !ehAparelhoDeTecnico(
+          tecnicoPath: _tecnicoRefLocal()?.path,
+          propriedades: _objectBox.propriedadeBox.getAll(),
+        ),
+      );
+      _registrarPullNoServidor();
+      iniciarEscutaRemota();
+      return true;
+    } catch (e) {
+      debugPrint('⚠️ Ressincronização completa falhou: $e');
+      return false;
+    } finally {
+      _ressincronizando = false;
+    }
   }
 
   /// Puxa os tratamentos e recomendações de UMA propriedade, para o técnico
@@ -2446,7 +2532,6 @@ class OfflineFirstSyncService {
       }
     });
   }
-
 
   /// Para sincronização periódica
   void stopPeriodicSync() {
