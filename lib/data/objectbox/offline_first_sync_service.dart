@@ -2448,8 +2448,7 @@ class OfflineFirstSyncService {
 
   /// Rede de segurança: aparelho que ficou mais de [kLimiteSemSincronizar]
   /// sem falar com o servidor (ex.: celular na manutenção) refaz o download
-  /// completo sozinho — o que antes exigia deslogar. Envia as pendências
-  /// locais ANTES, para o download não passar por cima delas.
+  /// completo sozinho — o que antes exigia deslogar.
   Future<bool> _ressincronizarSeParadoHaMuitoTempo() async {
     if (!_isOnline || _ressincronizando) return false;
     if (!precisaRessincronizar(
@@ -2459,13 +2458,29 @@ class OfflineFirstSyncService {
     )) {
       return false;
     }
+    debugPrint('🔁 Aparelho parado há mais de '
+        '${kLimiteSemSincronizar.inDays} dias: refazendo o download completo');
+    try {
+      await ressincronizarTudo();
+      return true;
+    } catch (e) {
+      debugPrint('⚠️ Ressincronização completa falhou: $e');
+      return false;
+    }
+  }
+
+  /// Baixa tudo de novo do servidor sem deslogar (botão "Sincronizar tudo de
+  /// novo" do perfil e rede de segurança do aparelho parado). Envia as
+  /// pendências locais ANTES, para o download não passar por cima delas.
+  /// Lança [SyncOfflineException] sem internet e repassa outras falhas.
+  Future<void> ressincronizarTudo() async {
+    if (!_isOnline) throw const SyncOfflineException();
+    if (_ressincronizando) return;
     final userId = FirebaseAuth.instance.currentUser?.uid ?? _lastUserId;
-    if (userId == null) return false;
+    if (userId == null) throw StateError('Nenhum usuário logado.');
 
     _ressincronizando = true;
     try {
-      debugPrint('🔁 Aparelho parado há mais de '
-          '${kLimiteSemSincronizar.inDays} dias: refazendo o download completo');
       await syncPendingChangesToFirestore();
       await performFullDownload(
         userId: userId,
@@ -2478,10 +2493,6 @@ class OfflineFirstSyncService {
       );
       _registrarPullNoServidor();
       iniciarEscutaRemota();
-      return true;
-    } catch (e) {
-      debugPrint('⚠️ Ressincronização completa falhou: $e');
-      return false;
     } finally {
       _ressincronizando = false;
     }
