@@ -3,7 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '/data/objectbox/offline_first_sync_service.dart';
 
-/// "Sincronizar tudo de novo": baixa todos os dados do servidor sem deslogar.
+/// Botão "Sincronizar": baixa todos os dados do servidor sem deslogar.
 ///
 /// Para o aparelho que ficou desatualizado (ex.: voltou da manutenção) — antes
 /// a saída era o logout. As pendências locais sobem antes do download.
@@ -99,7 +99,7 @@ class _BotaoSincronizarTudoState extends State<BotaoSincronizarTudo> {
                       strokeWidth: 2.0, color: laranja))
               : const Icon(Icons.sync_rounded, size: 17.0),
           label: Text(
-            _sincronizando ? 'Sincronizando…' : 'Sincronizar tudo de novo',
+            _sincronizando ? 'Sincronizando…' : 'Sincronizar',
             style: GoogleFonts.readexPro(
                 fontSize: 14.0, fontWeight: FontWeight.w600),
           ),

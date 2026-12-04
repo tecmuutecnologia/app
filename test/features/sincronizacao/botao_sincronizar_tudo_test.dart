@@ -23,11 +23,12 @@ void main() {
 
   testWidgets('confirma e sincroniza', (tester) async {
     await pump(tester);
-    await tester.tap(find.text('Sincronizar tudo de novo'));
+    expect(find.widgetWithText(OutlinedButton, 'Sincronizar'), findsOneWidget);
+    await tester.tap(find.byType(OutlinedButton));
     await tester.pumpAndSettle();
     expect(find.text('Sincronizar tudo de novo?'), findsOneWidget);
 
-    await tester.tap(find.text('Sincronizar'));
+    await tester.tap(find.widgetWithText(TextButton, 'Sincronizar'));
     await tester.pumpAndSettle();
     expect(chamadas, 1);
     expect(find.text('Dados sincronizados com sucesso.'), findsOneWidget);
@@ -35,7 +36,7 @@ void main() {
 
   testWidgets('cancelar não sincroniza', (tester) async {
     await pump(tester);
-    await tester.tap(find.text('Sincronizar tudo de novo'));
+    await tester.tap(find.byType(OutlinedButton));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Cancelar'));
     await tester.pumpAndSettle();
@@ -44,7 +45,7 @@ void main() {
 
   testWidgets('sem internet avisa e não sincroniza', (tester) async {
     await pump(tester, online: false);
-    await tester.tap(find.text('Sincronizar tudo de novo'));
+    await tester.tap(find.byType(OutlinedButton));
     await tester.pumpAndSettle();
     expect(chamadas, 0);
     expect(find.textContaining('Sem internet'), findsOneWidget);
@@ -52,9 +53,9 @@ void main() {
 
   testWidgets('falha avisa o usuário', (tester) async {
     await pump(tester, sincronizar: () async => throw Exception('x'));
-    await tester.tap(find.text('Sincronizar tudo de novo'));
+    await tester.tap(find.byType(OutlinedButton));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Sincronizar'));
+    await tester.tap(find.widgetWithText(TextButton, 'Sincronizar'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Não foi possível sincronizar'), findsOneWidget);
   });
