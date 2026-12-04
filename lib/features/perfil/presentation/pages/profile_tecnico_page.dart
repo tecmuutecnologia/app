@@ -1,4 +1,5 @@
 import '/core/auth/firebase_auth/auth_util.dart';
+import '/features/sincronizacao/presentation/widgets/botao_sincronizar_tudo.dart';
 import '/core/auth/confirmar_saida_da_conta.dart';
 import '/core/ui/app_card.dart';
 import '/data/backend.dart';
@@ -1228,6 +1229,7 @@ class _ProfileTecnicoPageState extends State<ProfileTecnicoPage> {
                   _botaoMeuPlano(context, profileTecnicoPersonRecord),
                   _botaoTrocarSenha(context),
                   _botaoExcluirConta(context),
+                  const BotaoSincronizarTudo(),
                   _botaoLogout(context),
                 ],
               ),
